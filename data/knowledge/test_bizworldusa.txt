@@ -1,0 +1,5 @@
+The GCM RAG test code for this isolated integration test is ORANGE7421.
+
+The demo support team handles franchise document enquiries Monday through Friday.
+
+This document is being used to verify client-specific knowledge retrieval.

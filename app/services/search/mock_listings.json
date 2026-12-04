@@ -1,0 +1,66 @@
+
+{
+  "source": "MOCK_BIZWORLDUSA",
+  "listings": [
+    {
+      "listing_id": "MOCK-001",
+      "entity": "gas_station",
+      "title": "Gas Station - Los Angeles",
+      "city": "Los Angeles",
+      "state": "California",
+      "country": "USA",
+      "price": 1250000,
+      "supported_intents": ["BUY", "LOOK"]
+    },
+    {
+      "listing_id": "MOCK-002",
+      "entity": "gas_station",
+      "title": "Gas Station - San Diego",
+      "city": "San Diego",
+      "state": "California",
+      "country": "USA",
+      "price": 980000,
+      "supported_intents": ["BUY", "LOOK"]
+    },
+    {
+      "listing_id": "MOCK-003",
+      "entity": "gas_station",
+      "title": "Gas Station - Houston",
+      "city": "Houston",
+      "state": "Texas",
+      "country": "USA",
+      "price": 1500000,
+      "supported_intents": ["BUY", "LOOK"]
+    },
+    {
+      "listing_id": "MOCK-004",
+      "entity": "franchise",
+      "title": "Fast Food Franchise - Dallas",
+      "city": "Dallas",
+      "state": "Texas",
+      "country": "USA",
+      "price": 350000,
+      "supported_intents": ["BUY", "LOOK"]
+    },
+    {
+      "listing_id": "MOCK-005",
+      "entity": "commercial_property",
+      "title": "Retail Property - Los Angeles",
+      "city": "Los Angeles",
+      "state": "California",
+      "country": "USA",
+      "price": 2200000,
+      "supported_intents": ["BUY", "LOOK"]
+    },
+    {
+      "listing_id": "MOCK-006",
+      "entity": "gas_station",
+      "title": "Gas Station - Phoenix",
+      "city": "Phoenix",
+      "state": "Arizona",
+      "country": "USA",
+      "price": 1100000,
+      "supported_intents": ["BUY", "LOOK"]
+    }
+  ]
+}
