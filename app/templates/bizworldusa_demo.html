@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizWorldUSA - Sample Website</title>
+
+    <!-- Modern editorial & UI typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           Design Tokens & Reset
+        ========================================================= */
+        :root {
+            --ink-950: #0b1220;
+            --ink-800: #1e293b;
+            --ink-600: #475569;
+            --ink-400: #94a3b8;
+            --accent-600: #2563eb;
+            --accent-700: #1d4ed8;
+            --accent-50: #eff6ff;
+            --surface-0: #ffffff;
+            --surface-50: #f8fafc;
+            --surface-100: #f1f5f9;
+            --border-subtle: #e5e7eb;
+            --border-hover: #cbd5e1;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.04);
+            --shadow-sm: 0 4px 16px rgba(11, 18, 32, 0.05);
+            --shadow-lg: 0 20px 50px -12px rgba(11, 18, 32, 0.12), 0 4px 16px -4px rgba(11, 18, 32, 0.05);
+            --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--ink-950);
+            background: var(--surface-0);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        /* =========================================================
+           Header & Glassmorphic Navigation
+        ========================================================= */
+        .header {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink-950);
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--accent-600), #1e40af);
+            color: var(--surface-0);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--surface-50);
+            border: 1px solid var(--border-subtle);
+            color: var(--ink-950);
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .menu-toggle:hover {
+            background: var(--surface-100);
+            border-color: var(--border-hover);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav a {
+            color: var(--ink-600);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 999px;
+            transition: color var(--transition), background var(--transition);
+        }
+
+        .nav a:hover {
+            color: var(--ink-950);
+            background: var(--surface-100);
+        }
+
+        .nav a.nav-login {
+            margin-left: 8px;
+            background: var(--ink-950);
+            color: var(--surface-0);
+            padding: 9px 18px;
+            font-weight: 600;
+            box-shadow: var(--shadow-xs);
+            transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+        }
+
+        .nav a.nav-login:hover {
+            background: var(--accent-600);
+            color: var(--surface-0);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+        }
+
+        /* =========================================================
+           Hero & Unified Search Bar
+        ========================================================= */
+        .hero {
+            position: relative;
+            text-align: center;
+            padding: 84px 24px 72px;
+            background:
+                radial-gradient(60% 55% at 50% 0%, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(circle, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+            background-size: 100% 100%, 26px 26px;
+            border-bottom: 1px solid var(--surface-100);
+        }
+
+        .hero-inner {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            color: var(--ink-950);
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.12;
+            margin: 0 0 14px;
+        }
+
+        .hero p {
+            color: var(--ink-600);
+            font-size: clamp(16px, 2vw, 19px);
+            font-weight: 400;
+            margin: 0 0 42px;
+        }
+
+        /* Unified Marketplace Search Bar */
+        .search-box {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 10px;
+            background: var(--surface-0);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .search-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            border-radius: 12px;
+            transition: background var(--transition);
+        }
+
+        .search-field:not(:last-of-type)::after {
+            content: "";
+            position: absolute;
+            right: -3px;
+            top: 22%;
+            height: 56%;
+            width: 1px;
+            background: var(--border-subtle);
+        }
+
+        .search-field:focus-within {
+            background: var(--surface-50);
+        }
+
+        .field-icon {
+            color: var(--ink-400);
+            flex-shrink: 0;
+            margin-right: 10px;
+            display: inline-flex;
+            transition: color var(--transition);
+        }
+
+        .search-field:focus-within .field-icon {
+            color: var(--accent-600);
+        }
+
+        .search-box input,
+        .search-box select {
+            width: 100%;
+            min-width: 0;
+            height: 48px;
+            border: none;
+            background: transparent;
+            color: var(--ink-950);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .search-box input {
+            cursor: text;
+        }
+
+        .search-box input::placeholder {
+            color: var(--ink-400);
+            font-weight: 400;
+        }
+
+        .search-box select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 22px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 2px center;
+        }
+
+        .search-box button {
+            height: 48px;
+            padding: 0 26px;
+            border: none;
+            border-radius: 13px;
+            background: var(--accent-600);
+            color: var(--surface-0);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+            transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+        }
+
+        .search-box button:hover {
+            background: var(--accent-700);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.34);
+        }
+
+        .search-box button:active {
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           Explore Categories Section
+        ========================================================= */
+        .section {
+            flex: 1;
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 64px 24px 80px;
+        }
+
+        .section h2 {
+            color: var(--ink-950);
+            font-size: clamp(22px, 2.6vw, 28px);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            text-align: center;
+            margin: 0 0 36px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .category-card {
+            position: relative;
+            background: var(--surface-0);
+            padding: 32px 28px;
+            text-align: left;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xs);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                border-color var(--transition),
+                background var(--transition);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        .category-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: var(--accent-50);
+            color: var(--accent-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background var(--transition), color var(--transition), transform var(--transition);
+        }
+
+        .category-card:hover .category-icon {
+            background: var(--accent-600);
+            color: var(--surface-0);
+            transform: scale(1.04);
+        }
+
+        .category-arrow {
+            color: var(--ink-400);
+            transition: transform var(--transition), color var(--transition);
+        }
+
+        .category-card:hover .category-arrow {
+            color: var(--accent-600);
+            transform: translateX(4px);
+        }
+
+        .category-card h3 {
+            color: var(--ink-950);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin: 0 0 8px;
+        }
+
+        .category-card p {
+            color: var(--ink-600);
+            font-size: 14.5px;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        /* =========================================================
+           Minimalist Light Footer
+        ========================================================= */
+        .footer {
+            background: var(--surface-50);
+            border-top: 1px solid var(--border-subtle);
+            color: var(--ink-600);
+            text-align: center;
+            padding: 36px 24px;
+            font-size: 13.5px;
+        }
+
+        .footer-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-brand {
+            color: var(--ink-950);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 20px;
+            margin: 0;
+        }
+
+        .footer a {
+            color: var(--ink-600);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color var(--transition);
+        }
+
+        .footer a:hover {
+            color: var(--accent-600);
+        }
+
+        .footer-copy {
+            color: var(--ink-400);
+            font-size: 12.5px;
+            margin: 2px 0 0;
+        }
+
+        /* Hidden same-origin chatbot frame: voice/chat engine only.
+           The visitor remains on this BizWorldUSA demo page. */
+        .chatbot-frame {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            right: 0;
+            bottom: 0;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Floating voice-agent launcher */
+        .agent-launcher {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 10002;
+            width: 64px;
+            height: 64px;
+            border: 0;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, .35);
+            font-size: 28px;
+            cursor: pointer;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            transition: opacity .25s ease, transform .25s ease, visibility .25s;
+        }
+
+        .agent-launcher.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .agent-launcher svg {
+            display: block;
+            width: 44px;
+            height: 44px;
+            margin: auto;
+        }
+
+        .agent-launcher:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        /* Small, live state cue on the agent launcher */
+        .agent-launcher {
+            --agent-state-color: #ef4444;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            box-shadow: 0 12px 30px rgba(239, 68, 68, .30);
+        }
+        .agent-launcher::before {
+            content: "";
+            position: absolute;
+            right: 2px;
+            bottom: 2px;
+            width: 13px;
+            height: 13px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--agent-state-color);
+            box-shadow: 0 1px 5px rgba(15, 23, 42, .25);
+        }
+        .agent-launcher::after {
+            content: attr(data-state-label);
+            position: absolute;
+            right: 0;
+            bottom: 74px;
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: #111827;
+            color: #fff;
+            font: 600 12px/1.2 Inter, sans-serif;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s;
+            pointer-events: none;
+        }
+        .agent-launcher:hover::after,
+        .agent-launcher:focus-visible::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .agent-launcher.is-active {
+            --agent-state-color: #22c55e;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            box-shadow: 0 12px 30px rgba(34, 197, 94, .30);
+        }
+        .agent-launcher.is-paused {
+            --agent-state-color: #f59e0b;
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+            box-shadow: 0 12px 30px rgba(245, 158, 11, .28);
+        }
+        .agent-launcher.is-inactive {
+            --agent-state-color: #ef4444;
+        }
+
+        .agent-loading-spinner {
+            position: absolute;
+            inset: 5px;
+            display: none;
+            border: 3px solid rgba(255, 255, 255, .35);
+            border-top-color: #fff;
+            border-right-color: #fff;
+            border-radius: 50%;
+            animation: agentLauncherSpin .8s linear infinite;
+            pointer-events: none;
+        }
+        .agent-launcher.is-loading .agent-loading-spinner { display: block; }
+        .agent-launcher.is-loading svg { opacity: .28; }
+        .agent-launcher.is-processing::after,
+        .agent-launcher.is-loading::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .agent-launcher.is-processing::after { content: "Processing your request..."; }
+        .agent-launcher.is-loading::after { content: "Getting ready..."; }
+        @keyframes agentLauncherSpin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) {
+            .agent-loading-spinner { animation: none; }
+        }
+
+        .agent-invitation {
+            position: fixed;
+            right: 24px;
+            bottom: 100px;
+            z-index: 10003;
+            width: min(350px, calc(100vw - 36px));
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 18px 48px rgba(15, 23, 42, .18);
+            color: #0f172a;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity .2s ease, transform .2s ease, visibility .2s;
+        }
+
+        .agent-invitation.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .agent-invitation h3 {
+            margin: 0 0 8px;
+            font: 700 17px/1.35 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .agent-invitation p {
+            margin: 0 0 16px;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .agent-invitation-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+        }
+
+        .agent-invitation-actions button {
+            border: 0;
+            border-radius: 9px;
+            padding: 9px 17px;
+            font: 600 13px Inter, sans-serif;
+            cursor: pointer;
+        }
+
+        #agent-yes {
+            color: #fff;
+            background: #2563eb;
+        }
+
+        #agent-no {
+            color: #334155;
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 600px) {
+            .agent-launcher { right: 16px; bottom: 16px; }
+            .agent-invitation { right: 16px; bottom: 92px; }
+        }
+
+        /* =========================================================
+           Wispr Flow AI–Style Floating Voice Indicator
+        ========================================================= */
+        .voice-indicator {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%) translateY(18px) scale(0.94);
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            min-height: 44px;
+            background: rgba(12, 18, 32, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            color: #f8fafc;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.34),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            z-index: 10000;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            transition:
+                opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+        }
+
+        .voice-indicator.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Wispr Flow AI Speaking Glow */
+        .voice-indicator.is-speaking {
+            border-color: rgba(96, 165, 250, 0.45);
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.36),
+                0 0 24px rgba(59, 130, 246, 0.32),
+                0 0 0 1px rgba(147, 197, 253, 0.18) inset;
+        }
+
+        /* User Speaking / Agent Listening Glow */
+        .voice-indicator.is-listening {
+            padding: 9px 18px;
+            border-color: rgba(74, 222, 128, 0.4);
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.32),
+                0 0 20px rgba(74, 222, 128, 0.22),
+                0 0 0 1px rgba(134, 239, 172, 0.14) inset;
+        }
+
+        /* Live status dot (visible in listening mode) */
+        .voice-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            flex-shrink: 0;
+            display: none;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
+            animation: listenDotPulse 1.4s ease-in-out infinite;
+        }
+
+        .voice-indicator.is-listening .voice-dot {
+            display: inline-block;
+        }
+
+        @keyframes listenDotPulse {
+            0%, 100% {
+                transform: scale(0.95);
+                opacity: 0.75;
+            }
+            50% {
+                transform: scale(1.25);
+                opacity: 1;
+            }
+        }
+
+        /* Waveform Container */
+        .voice-waveform {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.6);
+            transition: background 0.25s ease;
+        }
+
+        /* 1. Assistant Speaking: Smooth Wispr Flow Fluid AI Wave */
+        .voice-indicator.is-speaking .wave-bar {
+            background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 55%, #818cf8 100%);
+            animation: wisprFlowSpeak 1.05s ease-in-out infinite;
+        }
+
+        .voice-indicator.is-speaking .wave-bar:nth-child(1) { animation-delay: 0.00s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(2) { animation-delay: 0.14s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(3) { animation-delay: 0.28s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(4) { animation-delay: 0.42s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(5) { animation-delay: 0.28s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(6) { animation-delay: 0.14s; }
+        .voice-indicator.is-speaking .wave-bar:nth-child(7) { animation-delay: 0.00s; }
+
+        @keyframes wisprFlowSpeak {
+            0%, 100% {
+                height: 5px;
+                opacity: 0.55;
+            }
+            50% {
+                height: 21px;
+                opacity: 1;
+            }
+        }
+
+        /* 2. Agent Speaking Off -> Small User Speaking / Agent Listening Waveform */
+        .voice-indicator.is-listening .voice-waveform {
+            height: 16px;
+            gap: 2.5px;
+        }
+
+        .voice-indicator.is-listening .wave-bar {
+            width: 2.5px;
+            background: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%);
+            animation: userListenWave 0.9s ease-in-out infinite;
+        }
+
+        /* Hide outer two bars in listening mode for a compact small waveform */
+        .voice-indicator.is-listening .wave-bar:nth-child(1),
+        .voice-indicator.is-listening .wave-bar:nth-child(7) {
+            display: none;
+        }
+
+        .voice-indicator.is-listening .wave-bar:nth-child(2) { animation-delay: 0.10s; }
+        .voice-indicator.is-listening .wave-bar:nth-child(3) { animation-delay: 0.30s; }
+        .voice-indicator.is-listening .wave-bar:nth-child(4) { animation-delay: 0.00s; }
+        .voice-indicator.is-listening .wave-bar:nth-child(5) { animation-delay: 0.25s; }
+        .voice-indicator.is-listening .wave-bar:nth-child(6) { animation-delay: 0.15s; }
+
+        @keyframes userListenWave {
+            0%, 100% {
+                height: 4px;
+                opacity: 0.5;
+            }
+            45% {
+                height: 13px;
+                opacity: 1;
+            }
+            75% {
+                height: 7px;
+                opacity: 0.75;
+            }
+        }
+
+        .voice-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+        .voice-control-button {
+            width: 27px;
+            height: 27px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.24);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .voice-control-button:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-1px);
+        }
+        .voice-control-button.stop {
+            background: rgba(220, 38, 38, 0.88);
+            border-color: rgba(255,255,255,0.18);
+        }
+        .voice-control-button.stop:hover { background: #b91c1c; }
+        .voice-control-button:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 2px;
+        }
+        .voice-control-button[hidden] { display: none !important; }
+
+        #voice-status {
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           Responsive Breakpoints
+        ========================================================= */
+        @media (max-width: 920px) {
+            .search-box {
+                grid-template-columns: 1fr 1fr;
+                padding: 14px;
+                gap: 10px;
+            }
+
+            .search-field {
+                background: var(--surface-50);
+                border: 1px solid var(--border-subtle);
+            }
+
+            .search-field::after {
+                display: none;
+            }
+
+            .search-field:focus-within {
+                background: var(--surface-0);
+                border-color: var(--accent-600);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            }
+
+            .search-box button {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-wrap: wrap;
+                padding: 12px 20px;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            .nav {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                padding-top: 12px;
+                margin-top: 4px;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .nav.open {
+                display: flex;
+            }
+
+            .nav a {
+                border-radius: 10px;
+                padding: 10px 12px;
+            }
+
+            .nav a.nav-login {
+                margin-left: 0;
+                margin-top: 4px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .hero {
+                padding: 52px 18px 48px;
+            }
+
+            .hero p {
+                margin-bottom: 28px;
+            }
+
+            .search-box,
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 44px 18px 64px;
+            }
+
+            .category-card {
+                padding: 26px 22px;
+            }
+
+            .chatbot-frame {
+                width: 100%;
+                height: calc(100% - 16px);
+                bottom: 16px;
+            }
+
+            .voice-indicator {
+                bottom: 20px;
+                max-width: calc(100vw - 28px);
+                padding: 9px 16px;
+                font-size: 12.5px;
+            }
+        }
+
+        /* Respect reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .chatbot-frame,
+            .wave-bar,
+            .voice-dot {
+                animation: none !important;
+            }
+        }
+    
+        /* Conversation history floating action and dialog */
+        .conversation-history-button {
+            position: fixed;
+            right: 100px;
+            bottom: 36px;
+            z-index: 10003;
+            min-height: 46px;
+            padding: 0 16px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 999px;
+            background: #111827;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(0,0,0,.22);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+        .conversation-history-button:hover { background: #1f2937; }
+        .conversation-history-modal[hidden] { display: none !important; }
+        .conversation-history-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 11000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15,23,42,.58);
+        }
+        .conversation-history-panel {
+            width: min(760px, 100%);
+            max-height: min(82vh, 760px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #fff;
+            color: #172033;
+            box-shadow: 0 24px 80px rgba(0,0,0,.28);
+        }
+        .conversation-history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .conversation-history-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .conversation-history-close {
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 50%;
+            background: #f3f4f6;
+            color: #111827;
+            font-size: 21px;
+            cursor: pointer;
+        }
+        .conversation-history-body {
+            min-height: 220px;
+            overflow: auto;
+            padding: 18px 22px 22px;
+        }
+        .conversation-history-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .conversation-history-back {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #eef2ff;
+            color: #1d4ed8;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .conversation-history-list {
+            display: grid;
+            gap: 10px;
+        }
+        .conversation-history-item {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #fff;
+            color: #172033;
+            text-align: left;
+            cursor: pointer;
+        }
+        .conversation-history-item:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+        .conversation-history-item strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        .conversation-history-item span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        .conversation-history-messages {
+            display: grid;
+            gap: 12px;
+        }
+        .conversation-history-message {
+            max-width: 88%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .conversation-history-message.user {
+            justify-self: end;
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+        .conversation-history-message.assistant {
+            justify-self: start;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .conversation-history-message time {
+            display: block;
+            margin-top: 5px;
+            opacity: .68;
+            font-size: 10px;
+        }
+        .conversation-history-empty {
+            padding: 28px 10px;
+            color: #64748b;
+            text-align: center;
+            font-size: 13px;
+        }
+
+
+        #voice-indicator {
+    display: none !important;
+}
+
+        @media (max-width: 600px) {
+            .conversation-history-button {
+                right: 88px;
+                bottom: 25px;
+                min-height: 42px;
+                padding: 0 12px;
+                font-size: 12px;
+            }
+            .conversation-history-modal { padding: 10px; }
+            .conversation-history-panel { max-height: 88vh; }
+            .conversation-history-header, .conversation-history-body {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Website Header -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <span class="logo-mark">B</span>
+                <span>BizWorldUSA</span>
+            </a>
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menu-toggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <nav class="nav" id="main-nav">
+                <a href="#">Home</a>
+                <a href="#">Resources</a>
+                <a href="#">Advertise With Us</a>
+                <a href="#">List Your Advertisement</a>
+                <a href="#" class="nav-login">Member Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Banner -->
+    <section class="hero">
+        <div class="hero-inner">
+            <h1>Buy or Sell a Business</h1>
+            <p>Buy or Sell Locally - Advertise Nationally</p>
+
+            <div class="search-box">
+                <div class="search-field">
+                    <span class="field-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                    </span>
+                    <select id="category-select" aria-label="Select Category">
+                        <option value="">Select Category</option>
+                        <option value="Buy a Business">Buy a Business</option>
+                        <option value="Franchises For Sale">Franchises For Sale</option>
+                        <option value="Commercial Real Estate">Commercial Real Estate</option>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <span class="field-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </span>
+                    <select id="state-select" aria-label="Select State">
+                        <option value="">Select State</option>
+                        <option>Texas</option>
+                        <option>California</option>
+                        <option>New York</option>
+                    </select>
+                </div>
+
+                <div class="search-field">
+                    <span class="field-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 21h18"></path>
+                            <path d="M5 21V7l8-4v18"></path>
+                            <path d="M19 21V11l-6-4"></path>
+                        </svg>
+                    </span>
+                    <input id="city-input" type="text" placeholder="Enter City" aria-label="Enter City">
+                </div>
+
+                <button type="button" id="search-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Search</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+        <h2>Explore Categories</h2>
+
+        <div class="category-grid">
+            <div class="category-card" data-category="Buy a Business" tabindex="0" role="button">
+                <div class="category-top">
+                    <div class="category-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                        </svg>
+                    </div>
+                    <span class="category-arrow" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <h3>Buy a Business</h3>
+                <p>Explore businesses available for sale.</p>
+            </div>
+
+            <div class="category-card" data-category="Franchises For Sale" tabindex="0" role="button">
+                <div class="category-top">
+                    <div class="category-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                    </div>
+                    <span class="category-arrow" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <h3>Franchises For Sale</h3>
+                <p>Discover franchise opportunities.</p>
+            </div>
+
+            <div class="category-card" data-category="Commercial Real Estate" tabindex="0" role="button">
+                <div class="category-top">
+                    <div class="category-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                            <line x1="9" y1="6" x2="9" y2="6.01"></line>
+                            <line x1="15" y1="6" x2="15" y2="6.01"></line>
+                            <line x1="9" y1="10" x2="9" y2="10.01"></line>
+                            <line x1="15" y1="10" x2="15" y2="10.01"></line>
+                            <line x1="9" y1="14" x2="9" y2="14.01"></line>
+                            <line x1="15" y1="14" x2="15" y2="14.01"></line>
+                            <path d="M9 22v-4h6v4"></path>
+                        </svg>
+                    </div>
+                    <span class="category-arrow" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </span>
+                </div>
+                <h3>Commercial Real Estate</h3>
+                <p>Find commercial properties for sale or lease.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <p class="footer-brand">BizWorldUSA - Buy or Sell Locally, Advertise Nationally</p>
+
+            <div class="footer-links">
+                <a href="#">About Us</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms &amp; Conditions</a>
+            </div>
+
+            <p class="footer-copy">© 2026 BizWorldUSA. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Wispr Flow–style voice indicator -->
+    <!-- BizWorldUSA voice-agent launcher and invitation -->
+    <button
+        type="button"
+        id="agent-launcher"
+        class="agent-launcher is-inactive"
+        data-state-label="Inactive · click to activate"
+        title="Inactive · click to activate"
+        aria-label="Open BizWorldUSA virtual assistant"
+        aria-expanded="false"
+    >
+        <svg
+            width="44"
+            height="44"
+            viewBox="0 0 64 64"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <path d="M32 7V14" stroke="white" stroke-width="4" stroke-linecap="round"></path>
+            <circle cx="32" cy="6" r="4" fill="#ffffff"></circle>
+            <rect x="10" y="17" width="44" height="35" rx="11" fill="white"></rect>
+            <rect x="15" y="22" width="34" height="25" rx="7" fill="#2563eb"></rect>
+            <circle cx="25" cy="34" r="4" fill="white"></circle>
+            <circle cx="39" cy="34" r="4" fill="white"></circle>
+            <path d="M25 42H39" stroke="white" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M10 30H5V41H10" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M54 30H59V41H54" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M23 52V57M41 52V57" stroke="white" stroke-width="4" stroke-linecap="round"></path>
+        </svg>
+        <span class="agent-loading-spinner" aria-hidden="true"></span>
+    </button>
+
+    <section
+        id="agent-invitation"
+        class="agent-invitation"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="agent-invitation-title"
+        aria-hidden="true"
+    >
+        <h3 id="agent-invitation-title">Welcome to BizWorldUSA!</h3>
+        <p>Would you like to talk with our virtual assistant? Please allow microphone access to continue.</p>
+        <div class="agent-invitation-actions">
+            <button type="button" id="agent-no">No</button>
+            <button type="button" id="agent-yes">Yes</button>
+        </div>
+    </section>
+
+    <div class="voice-indicator" id="voice-indicator" role="status" aria-live="polite" >
+        <div class="voice-controls" aria-label="Voice conversation controls">
+            <button type="button" id="voice-pause" class="voice-control-button"
+                    aria-label="Pause conversation" title="Pause conversation">Ⅱ</button>
+            <button type="button" id="voice-resume" class="voice-control-button"
+                    aria-label="Resume conversation" title="Resume conversation" hidden>▶</button>
+            <button type="button" id="voice-stop" class="voice-control-button stop"
+                    aria-label="Stop conversation" title="Stop conversation">×</button>
+        </div>
+        <span class="voice-dot" aria-hidden="true"></span>
+        <div class="voice-waveform" aria-hidden="true">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+        </div>
+        <span id="voice-status">Assistant is speaking...</span>
+    </div>
+
+    <!-- Existing chatbot (functionality & size preserved) -->
+
+    <!-- <button type="button" id="conversation-history-button"
+            class="conversation-history-button"
+            aria-haspopup="dialog" aria-controls="conversation-history-modal">
+        ◷ Conversation History
+    </button> -->
+
+    <div id="conversation-history-modal" class="conversation-history-modal"
+         role="dialog" aria-modal="true" aria-labelledby="conversation-history-title"
+         hidden>
+        <section class="conversation-history-panel">
+            <header class="conversation-history-header">
+                <h2 id="conversation-history-title">Conversation History</h2>
+                <button type="button" id="conversation-history-close"
+                        class="conversation-history-close" aria-label="Close history">×</button>
+            </header>
+            <div class="conversation-history-body">
+                <div class="conversation-history-toolbar">
+                    <button type="button" id="conversation-history-back"
+                            class="conversation-history-back" hidden>← All conversations</button>
+                </div>
+                <div id="conversation-history-content" aria-live="polite">
+                    <div class="conversation-history-empty">Loading conversations...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <iframe
+        id="chatbot-frame"
+        class="chatbot-frame"
+        src="/"
+        title="BizWorldUSA voice engine"
+        allow="microphone"
+        aria-hidden="true" tabindex="-1">
+    </iframe>
+
+    <script src="/static/js/demo.js" defer></script>
+
+</body>
+</html>

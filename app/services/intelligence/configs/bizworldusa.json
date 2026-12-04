@@ -1,0 +1,142 @@
+{
+  "client": "bizworldusa",
+  "entities": {
+    "franchise": {
+      "keywords": [
+        "franchise",
+        "franchises",
+        "franchising",
+        "franchise business",
+        "franchise opportunity"
+      ],
+      "intents": {
+        "LOOK": {
+          "keywords": [
+            "look",
+            "looking for",
+            "find",
+            "search",
+            "see",
+            "show",
+            "explore",
+            "browse",
+            "view",
+            "check out"
+          ],
+          "action": "franchise_look",
+          "priority": 10
+        },
+        "BUY": {
+          "keywords": [
+            "buy",
+            "buying",
+            "purchase",
+            "purchasing",
+            "acquire",
+            "acquiring",
+            "for sale",
+            "to buy",
+            "to purchase",
+            "to acquire",
+            "available for purchase"
+          ],
+          "action": "franchise_buy",
+          "priority": 20
+        },
+        "SELL": {
+          "keywords": [
+            "sell",
+            "selling",
+            "sale",
+            "list",
+            "listing",
+            "put up for sale",
+            "list for sale"
+          ],
+          "action": "franchise_sell",
+          "priority": 20
+        }
+      }
+    },
+    "gas_station": {
+      "keywords": [
+        "gas station",
+        "gas stations",
+        "petrol station",
+        "fuel station",
+        "petrol pump",
+        "fuel station business"
+      ],
+      "intents": {
+        "LOOK": {
+          "keywords": [
+            "look",
+            "looking for",
+            "find",
+            "search",
+            "see",
+            "show",
+            "explore",
+            "browse",
+            "view",
+            "check out"
+          ],
+          "action": "gas_station_look",
+          "priority": 10
+        },
+        "BUY": {
+          "keywords": [
+            "buy",
+            "buying",
+            "purchase",
+            "purchasing",
+            "acquire",
+            "acquiring",
+            "for sale",
+            "to buy",
+            "to purchase",
+            "to acquire",
+            "available for purchase"
+          ],
+          "action": "gas_station_buy",
+          "priority": 20
+        }
+      }
+    },
+    "commercial_property": {
+      "keywords": [
+        "commercial property",
+        "commercial properties",
+        "cre"
+      ],
+      "intents": {}
+    },
+    "financing": {
+      "keywords": [
+        "financing",
+        "finance",
+        "loan",
+        "loans"
+      ],
+      "intents": {}
+    }
+  },
+  "matching": {
+    "multiple_intents": "clarify",
+    "unknown_entity": "fallback",
+    "unknown_intent": "ask_clarification",
+    "specific_intent_priority": true
+  },
+  "capabilities": {
+    "faq": true,
+    "listing_search": true,
+    "lead_capture": false,
+    "document_knowledge": true
+  },
+  "knowledge_base": {
+    "catalog_file": "bizworldusa_faqs.json",
+    "faqs": [],
+    "minimum_score": 0.43,
+    "ambiguity_margin": 0.07
+  }
+}
