@@ -1,0 +1,27 @@
+
+{
+  "client": "gcm",
+  "entities": {
+    "company_information": {
+      "keywords": [
+        "company information",
+        "company details"
+      ],
+      "intents": {}
+    }
+  },
+  "matching": {
+    "multiple_intents": "clarify",
+    "unknown_entity": "fallback",
+    "unknown_intent": "ask_clarification"
+  },
+  "capabilities": {
+    "faq": false,
+    "listing_search": false,
+    "lead_capture": false,
+    "document_knowledge": true
+  },
+  "knowledge_base": {
+    "faqs": []
+  }
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCM_AGENT - Voice Engine</title>
+    <link rel="stylesheet" href="/static/css/chat.css">
+</head>
+<body>
+    <div class="chat-container">
+        <header class="chat-header">
+            <div>
+                <h1>GCM_AGENT</h1>
+                <p>AI Voice &amp; Chat Assistant</p>
+            </div>
+            <span id="connection-status">Ready</span>
+        </header>
+
+        <main id="chat-messages" class="chat-messages" aria-live="polite"></main>
+
+        <div id="typing-indicator" class="typing-indicator hidden">
+            Assistant is thinking...
+        </div>
+
+        <footer class="chat-footer">
+            <form id="chat-form">
+                <input type="text" id="message-input"
+                       placeholder="Type your message..."
+                       autocomplete="off" required>
+                <button type="submit" id="send-button">Send</button>
+            </form>
+
+            <div class="audio-controls">
+                <button id="audio-toggle" type="button">Pause Audio</button>
+                <span id="audio-status">Audio ready</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/js/chat.js" defer></script>
+</body>
+</html>
