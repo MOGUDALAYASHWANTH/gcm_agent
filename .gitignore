@@ -38,3 +38,7 @@ models/*.safetensors
 # Temporary files
 temp/
 tmp/
+
+
+# Sherpa ONNX downloaded models
+app/models/sherpa-onnx/

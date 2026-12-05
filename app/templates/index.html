@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GCM_AGENT - Voice Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f3f4f6;
+            font-family: Arial, sans-serif;
+        }
+
+        .panel {
+            width: min(90%, 620px);
+            padding: 32px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px #00000012;
+            text-align: center;
+        }
+
+        h1 { margin-top: 0; }
+
+        #recordButton {
+            margin: 24px 0;
+            padding: 18px 34px;
+            border: 0;
+            border-radius: 40px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #recordButton.recording { background: #dc2626; }
+        #recordButton:disabled { opacity: 0.55; cursor: wait; }
+
+        #status {
+            min-height: 24px;
+            color: #555;
+        }
+
+        #transcript {
+            min-height: 100px;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 8px;
+            background: #f8fafc;
+            text-align: left;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #finalText { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <main class="panel">
+        <h1>GCM_AGENT</h1>
+        <p>Real-time speech recognition</p>
+
+        <button id="recordButton" type="button">
+            Hold to Talk
+        </button>
+
+        <div id="status" role="status">Ready</div>
+
+        <section id="transcript" aria-live="polite">
+            <div class="label">Live transcript</div>
+            <div id="partialText">Your speech will appear here.</div>
+
+            <br>
+
+            <div class="label">Final transcript</div>
+            <div id="finalText"></div>
+        </section>
+    </main>
+
+    <script>
+        const button = document.getElementById("recordButton");
+        const statusText = document.getElementById("status");
+        const partialText = document.getElementById("partialText");
+        const finalText = document.getElementById("finalText");
+
+        let socket = null;
+        let audioContext = null;
+        let mediaStream = null;
+        let sourceNode = null;
+        let workletNode = null;
+
+        let starting = false;
+        let recording = false;
+        let releaseRequested = false;
+        let stopping = false;
+
+        function setStatus(message) {
+            statusText.textContent = message;
+        }
+
+        function waitForSocketReady(ws) {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(
+                    () => reject(new Error("WebSocket connection timed out")),
+                    10000
+                );
+
+                function cleanup() {
+                    clearTimeout(timeout);
+                    ws.removeEventListener("message", onMessage);
+                    ws.removeEventListener("error", onError);
+                    ws.removeEventListener("close", onClose);
+                }
+
+                function onMessage(event) {
+                    let data;
+                    try {
+                        data = JSON.parse(event.data);
+                    } catch {
+                        return;
+                    }
+
+                    if (data.type === "ready") {
+                        cleanup();
+                        resolve();
+                    } else if (data.type === "error") {
+                        cleanup();
+                        reject(new Error(data.message || "Server error"));
+                    }
+                }
+
+                function onError() {
+                    cleanup();
+                    reject(new Error("WebSocket connection failed"));
+                }
+
+                function onClose() {
+                    cleanup();
+                    reject(new Error("WebSocket closed before becoming ready"));
+                }
+
+                ws.addEventListener("message", onMessage);
+                ws.addEventListener("error", onError);
+                ws.addEventListener("close", onClose);
+            });
+        }
+
+        async function startRecording() {
+            if (starting || recording || stopping) return;
+
+            starting = true;
+            releaseRequested = false;
+            // button.disabled = true;
+            setStatus("Connecting...");
+            partialText.textContent = "";
+            finalText.textContent = "";
+
+            try {
+                const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+                const wsUrl = `${protocol}//${location.host}/api/v1/stt/stream`;
+
+                socket = new WebSocket(wsUrl);
+                socket.binaryType = "arraybuffer";
+
+                socket.onmessage = handleServerMessage;
+                socket.onerror = () => {
+                    setStatus("WebSocket connection error");
+                    cleanup();
+                };
+
+                await waitForSocketReady(socket);
+
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                audioContext = new AudioContext();
+
+                await audioContext.audioWorklet.addModule(
+                    "/static/audio-worklet.js"
+                );
+
+                sourceNode = audioContext.createMediaStreamSource(mediaStream);
+
+                workletNode = new AudioWorkletNode(
+                    audioContext,
+                    "pcm16-resampler",
+                    {
+                        numberOfInputs: 1,
+                        numberOfOutputs: 1,
+                        outputChannelCount: [1],
+                        processorOptions: { targetRate: 16000 }
+                    }
+                );
+
+                workletNode.port.onmessage = (event) => {
+                    const data = event.data;
+
+                    if (data.type === "audio") {
+                        if (socket?.readyState === WebSocket.OPEN) {
+                            socket.send(data.buffer);
+                        }
+                    }
+
+                    if (data.type === "stopped") {
+                        sendEndCommand();
+                    }
+                };
+
+                sourceNode.connect(workletNode);
+                workletNode.connect(audioContext.destination);
+
+                recording = true;
+                button.disabled = false;
+                button.classList.add("recording");
+                button.textContent = "Recording — release to finish";
+                setStatus("Listening...");
+
+                if (releaseRequested) {
+                    stopRecording();
+                }
+            } catch (error) {
+                console.error(error);
+                setStatus(`Error: ${error.message}`);
+                cleanup();
+            } finally {
+                starting = false;
+                if (!recording) button.disabled = false;
+            }
+        }
+
+        function handleServerMessage(event) {
+            let data;
+
+            try {
+                data = JSON.parse(event.data);
+            } catch {
+                return;
+            }
+
+            if (data.type === "partial") {
+                partialText.textContent = data.text || "";
+                setStatus("Listening...");
+            }
+
+            if (data.type === "final") {
+                finalText.textContent = data.text || "";
+                partialText.textContent = data.text || "";
+                setStatus("Transcription complete");
+                cleanup();
+            }
+
+            if (data.type === "error") {
+                setStatus(`Server error: ${data.message || "Unknown error"}`);
+                cleanup();
+            }
+        }
+
+        function stopRecording() {
+            if (starting) {
+                releaseRequested = true;
+                return;
+            }
+
+            if (!recording || stopping) return;
+
+            stopping = true;
+            recording = false;
+
+            button.classList.remove("recording");
+            button.textContent = "Hold to Talk";
+            button.disabled = true;
+            setStatus("Finishing transcription...");
+
+            // The worklet flushes its final audio chunk before sending "stopped".
+            if (workletNode) {
+                workletNode.port.postMessage({ type: "stop" });
+            } else {
+                sendEndCommand();
+            }
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function sendEndCommand() {
+            if (socket?.readyState === WebSocket.OPEN) {
+                socket.send(JSON.stringify({ type: "end" }));
+            } else {
+                setStatus("Connection lost before final transcription.");
+                cleanup();
+            }
+
+            if (sourceNode) {
+                sourceNode.disconnect();
+                sourceNode = null;
+            }
+
+            if (workletNode) {
+                workletNode.disconnect();
+                workletNode = null;
+            }
+
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+
+            mediaStream = null;
+        }
+
+        function cleanup() {
+            recording = false;
+            starting = false;
+            stopping = false;
+            releaseRequested = false;
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+
+            if (sourceNode) {
+                sourceNode.disconnect();
+                sourceNode = null;
+            }
+
+            if (workletNode) {
+                workletNode.disconnect();
+                workletNode = null;
+            }
+
+            if (audioContext) {
+                audioContext.close().catch(() => {});
+                audioContext = null;
+            }
+
+            if (socket) {
+                const oldSocket = socket;
+                socket = null;
+
+                if (
+                    oldSocket.readyState === WebSocket.OPEN ||
+                    oldSocket.readyState === WebSocket.CONNECTING
+                ) {
+                    oldSocket.close();
+                }
+            }
+
+            button.disabled = false;
+            button.classList.remove("recording");
+            button.textContent = "Hold to Talk";
+        }
+
+        // Pointer controls support mouse, touch and pen.
+        button.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            if (button.disabled) return;
+
+            button.setPointerCapture(event.pointerId);
+            startRecording();
+        });
+
+        button.addEventListener("pointerup", (event) => {
+            event.preventDefault();
+            stopRecording();
+        });
+
+        button.addEventListener("pointercancel", stopRecording);
+        button.addEventListener("lostpointercapture", () => {
+            if (recording) stopRecording();
+        });
+
+        // Keyboard support: hold Space or Enter to talk.
+        button.addEventListener("keydown", (event) => {
+            if (
+                (event.code === "Space" || event.code === "Enter") &&
+                !event.repeat
+            ) {
+                event.preventDefault();
+                startRecording();
+            }
+        });
+
+        button.addEventListener("keyup", (event) => {
+            if (event.code === "Space" || event.code === "Enter") {
+                event.preventDefault();
+                stopRecording();
+            }
+        });
+
+        window.addEventListener("blur", () => {
+            if (recording) stopRecording();
+        });
+    </script>
+</body>
+</html>
