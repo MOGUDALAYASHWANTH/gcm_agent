@@ -1,5 +1,4 @@
 
-<<<<<<< HEAD
 # from contextlib import asynccontextmanager
 
 # from fastapi import FastAPI,WebSocket
@@ -87,9 +86,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app.api.v1.stt import router as stt_router
-from app.api.v1.stt import stt_service
-from app.api.v1.stt_stream import router as stt_stream_router
+from app.api.stt import router as stt_router
+from app.services.stt.whisper_service import whisper_service
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -98,12 +96,17 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Load the speech recognition model once at startup
-    await run_in_threadpool(stt_service.load_model)
-    print("STT model initialized successfully.")
+    # Load model during startup, not during the first recording.
+    await run_in_threadpool(
+        whisper_service.load_model
+    )
+
+    print("GCM_AGENT started successfully.")
+
     yield
 
-=======
+    print("GCM_AGENT shutting down.")
+    
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -114,15 +117,12 @@ from app.api.routes.chat import router as chat_router
 
 
 BASE_DIR = Path(__file__).resolve().parent
->>>>>>> dd495e365a934f2598bfbcbd8f1d6162e6cc4c25
-
 app = FastAPI(
     title="GCM_AGENT",
     description="AI Voice and Chat Assistant",
     version="0.1.0",
-<<<<<<< HEAD
     lifespan=lifespan,
-=======
+
 )
 
 # Static files: CSS, JavaScript, images
@@ -135,45 +135,43 @@ app.mount(
 # HTML templates
 templates = Jinja2Templates(
     directory=BASE_DIR / "templates"
->>>>>>> dd495e365a934f2598bfbcbd8f1d6162e6cc4c25
 )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/")
-<<<<<<< HEAD
 def home():
     return FileResponse(TEMPLATES_DIR / "index.html")
-=======
 def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="chat.html",
         context={},
     )
->>>>>>> dd495e365a934f2598bfbcbd8f1d6162e6cc4c25
+
+
+@app.get("/stt")
+async def home():
+    return FileResponse(
+        STATIC_DIR / "index.html"
+    )
 
 
 @app.get("/health")
 def health_check():
-<<<<<<< HEAD
     return {"status": "healthy"}
 
 
-@app.websocket("/ws-test")
-async def websocket_test(websocket: WebSocket):
-    await websocket.accept()
-    await websocket.send_text("WebSocket connected successfully")
-    await websocket.close()
+# @app.websocket("/ws-test")
+# async def websocket_test(websocket: WebSocket):
+#     await websocket.accept()
+#     await websocket.send_text("WebSocket connected successfully")
+#     await websocket.close()
 
 
 app.include_router(stt_router, prefix="/api/v1")
-app.include_router(stt_stream_router, prefix="/api/v1")
-=======
-    return {
-        "status": "healthy"
-    }
+# app.include_router(stt_stream_router, prefix="/api/v1")
 
 
 app.include_router(chat_router)
@@ -187,6 +185,3 @@ def bizworldusa_demo(request: Request):
         name="bizworldusa_demo.html",
         context={}
     )
-
-    
->>>>>>> dd495e365a934f2598bfbcbd8f1d6162e6cc4c25
